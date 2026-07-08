@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/open-telemetry/opamp-go/client/internal"
@@ -40,6 +41,11 @@ func NewHTTP(logger types.Logger) *httpClient {
 
 // Start implements OpAMPClient.Start.
 func (c *httpClient) Start(ctx context.Context, settings types.StartSettings) error {
+	if settings.DialContext != nil {
+		// Fail loudly rather than silently ignoring the caller's transport override.
+		return errors.New("DialContext is only supported by the WebSocket client")
+	}
+
 	if err := c.common.PrepareStart(ctx, settings); err != nil {
 		return err
 	}
